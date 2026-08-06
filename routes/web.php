@@ -13,7 +13,7 @@ Route::get('/', function () {
     $products = \App\Models\Product::where('actif', true)->latest()->take(6)->get();
     $categories = \App\Models\Category::all();
     return view('welcome', compact('products', 'categories'));
-});
+})->name('home');
 
 // Dashboard Breeze
 Route::get('/dashboard', function () {

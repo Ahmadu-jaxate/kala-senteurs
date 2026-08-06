@@ -43,7 +43,10 @@
     </a>
     <div class="menu-title">Menu</div>
     <a href="{{ url('/admin') }}">
-        <span>📊</span> Tableau de bord
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart" viewBox="0 0 16 16">
+        <path d="M4 11H2v3h2zm5-4H7v7h2zm5-5v12h-2V2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/>
+        </svg>
+        Tableau de bord
     </a>
     <a href="{{ url('/admin/produits') }}" class="active">
         <img src="{{ asset('images/flacon-ks.svg') }}" alt=""> Produits
@@ -100,7 +103,7 @@
                         <small style="color:#888">{{ $product->marque }} — {{ $product->contenance }}</small>
                     </td>
                     <td>{{ $product->category->nom }}</td>
-                    <td>{{ number_format($product->prix, 2) }} €</td>
+                    <td>{{ number_format($product->prix, 2) }} FCFA</td>
                     <td>
                         <span class="badge {{ $product->stock > 5 ? 'badge-success' : 'badge-warning' }}">
                             {{ $product->stock }}

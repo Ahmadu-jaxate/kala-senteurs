@@ -37,7 +37,18 @@
 <body>
 
 <nav>
-    <a href="{{ url('/') }}" class="logo">🌸 KALA SENTEURS</a>
+    <a href="{{ url('/') }}" class="nav-logo" style="display : flex; ">
+        <!-- <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box" viewBox="0 0 16 16">
+  <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/>
+</svg> KALA SENTEURS -->
+         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30" fill="none" stroke="#d4af37" stroke-width="3"/>
+            <text x="18" y="68" font-family="Georgia,serif" font-size="58" font-weight="bold" fill="#d4af37">K</text>
+            <text x="42" y="72" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="#d4af37" font-style="italic">S</text>
+        </svg>
+        <span class="nav-logo-text" style="flex-wrap: nowrap !important; color : #d4af37; margin-left: 10px;">KALA SENTEURS</span>
+    
+    </a>
     <div class="nav-links">
         <a href="{{ url('/catalogue') }}">Catalogue</a>
         <a href="{{ url('/panier') }}">🛒 Panier ({{ count(session('cart', [])) }})</a>
@@ -94,12 +105,12 @@
         @foreach($cart as $id => $item)
             <div class="order-item">
                 <span>{{ $item['nom'] }} × {{ $item['quantite'] }}</span>
-                <span>{{ number_format($item['prix'] * $item['quantite'], 2) }} €</span>
+                <span>{{ number_format($item['prix'] * $item['quantite'], 2) }} FCFA</span>
             </div>
         @endforeach
         <div class="order-total">
             <span>Total à payer</span>
-            <span>{{ number_format($total, 2) }} €</span>
+            <span>{{ number_format($total, 2) }} FCFA</span>
         </div>
         <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid #f0ebe3; font-size:0.85rem; color:#888;">
             <p>✓ Livraison gratuite</p>

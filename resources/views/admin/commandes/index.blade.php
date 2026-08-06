@@ -30,10 +30,31 @@
 </head>
 <body>
 <div class="sidebar">
-    <div class="logo">🌸 KALA ADMIN</div>
+    <div class="" style="max-height : 100px; display : flex; justify-content : center; align-items : center; flex-direction : column;">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="30,2 70,2 98,30 98,70 70,98 30,98 2,70 2,30" fill="none" stroke="#d4af37" stroke-width="3"/>
+            <text x="18" y="68" font-family="Georgia,serif" font-size="58" font-weight="bold" fill="#d4af37">K</text>
+            <text x="42" y="72" font-family="Georgia,serif" font-size="52" font-weight="bold" fill="#d4af37" font-style="italic">S</text>
+        </svg>
+          <span>KALA ADMIN</span> 
+        
+        </div>
     <div class="menu-title">Menu</div>
-    <a href="{{ url('/admin') }}">📊 Tableau de bord</a>
-    <a href="{{ url('/admin/produits') }}">🌸 Produits</a>
+    <a href="{{ url('/admin') }}">
+        <div style="display : flex; ">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart" viewBox="0 0 16 16">
+               <path d="M4 11H2v3h2zm5-4H7v7h2zm5-5v12h-2V2zm-2-1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM6 7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zm-5 4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1z"/>
+           </svg>
+           <span style="margin-left : 10px">Tableau de bord</span>
+
+        </div>
+    </a>
+    <a href="{{ url('/admin/produits') }}" style="display : flex; ">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-box" viewBox="0 0 16 16">
+            <path d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5 8 5.961 14.154 3.5zM15 4.239l-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z"/>
+        </svg> 
+        <span style="margin-left : 10px">Produits</span> 
+    </a>
     <a href="{{ url('/admin/commandes') }}" class="active">📦 Commandes</a>
     <div class="menu-title">Compte</div>
     <a href="{{ url('/') }}">🏠 Boutique</a>
@@ -78,7 +99,7 @@
                             <small>{{ $item->product->nom }} ×{{ $item->quantite }}</small><br>
                         @endforeach
                     </td>
-                    <td><strong>{{ number_format($order->total, 2) }} €</strong></td>
+                    <td><strong>{{ number_format($order->total, 2) }} FCFA</strong></td>
                     <td>
                         <form method="POST" action="{{ url('/admin/commandes/' . $order->id) }}">
                             @csrf
