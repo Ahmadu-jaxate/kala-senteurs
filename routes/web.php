@@ -7,6 +7,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\UserController as AdminUserController;
 
 // Page d'accueil
 Route::get('/', function () {
@@ -50,6 +51,7 @@ Route::middleware(['auth','admin'])->prefix('admin')->name('admin.')->group(func
     Route::get('/', function () { return view('admin.dashboard'); })->name('dashboard');
     Route::resource('produits', AdminProductController::class)->parameters(['produits' => 'produit']);
     Route::resource('commandes', AdminOrderController::class)->parameters(['commandes' => 'commande']);
+    Route::resource('comptes', AdminUserController::class)->parameters(['comptes' => 'user'])->except(['show']);
 });
 
 require __DIR__.'/auth.php';

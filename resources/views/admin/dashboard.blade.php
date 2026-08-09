@@ -1,124 +1,10 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin — Kala Senteurs</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Georgia', serif; background: #f0f2f5; color: #2c2c2c; display: flex; }
-        .sidebar { width: 220px; background: #1a1a2e; min-height: 100vh; position: fixed; top: 0; left: 0; }
-        .sidebar-logo { padding: 1.5rem 1rem; border-bottom: 1px solid rgba(212,175,55,0.2); display: flex; align-items: center; gap: 0.8rem; text-decoration: none; }
-        .sidebar-logo img { width: 38px; height: 38px; object-fit: contain; }
-        .sidebar-logo-text { color: #d4af37; font-size: 0.85rem; letter-spacing: 2px; font-weight: bold; line-height: 1.4; }
-        .sidebar a { display: flex; align-items: center; gap: 0.8rem; color: #aaa; text-decoration: none; padding: 0.75rem 1.2rem; font-size: 0.85rem; transition: all 0.2s; border-left: 3px solid transparent; }
-        .sidebar a:hover, .sidebar a.active { background: rgba(212,175,55,0.08); color: #d4af37; border-left-color: #d4af37; }
-        .sidebar .menu-title { color: #444; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 2px; padding: 1.2rem 1.2rem 0.4rem; }
-        .main { margin-left: 220px; padding: 2rem; width: 100%; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
-        .topbar h1 { font-size: 1.6rem; color: #1a1a2e; }
-        .topbar .welcome { color: #888; font-size: 0.88rem; background: white; padding: 0.5rem 1rem; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+@extends('layouts.admin')
 
-        /* Stats cards */
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
-        .stat-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); position: relative; overflow: hidden; }
-        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
-        .stat-card.gold::before { background: linear-gradient(90deg, #d4af37, #f0d060); }
-        .stat-card.blue::before { background: linear-gradient(90deg, #0f3460, #1a6bb5); }
-        .stat-card.green::before { background: linear-gradient(90deg, #28a745, #5cb85c); }
-        .stat-card.red::before { background: linear-gradient(90deg, #dc3545, #e87080); }
-        .stat-label { font-size: 0.78rem; color: #999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
-        .stat-number { font-size: 2.2rem; font-weight: bold; color: #1a1a2e; margin-bottom: 0.3rem; }
-        .stat-sub { font-size: 0.78rem; color: #28a745; }
-        .stat-icon { position: absolute; top: 1.2rem; right: 1.2rem; width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
-        .stat-icon.gold { background: rgba(212,175,55,0.1); }
-        .stat-icon.blue { background: rgba(15,52,96,0.1); }
-        .stat-icon.green { background: rgba(40,167,69,0.1); }
-        .stat-icon.red { background: rgba(220,53,69,0.1); }
-        .stat-icon svg { width: 22px; height: 22px; }
+@section('title', 'Admin — Kala Senteurs')
+@section('active-menu', 'dashboard')
+@section('page-heading', 'Tableau de bord')
 
-        /* Grille graphiques */
-        .charts-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
-        .chart-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
-        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        .chart-title { font-size: 1rem; color: #1a1a2e; font-weight: bold; }
-        .chart-sub { font-size: 0.78rem; color: #999; margin-top: 0.2rem; }
-        .chart-badge { background: rgba(212,175,55,0.1); color: #d4af37; font-size: 0.75rem; padding: 3px 10px; border-radius: 12px; }
-
-        /* Stock table */
-        .section { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; padding-bottom: 0.8rem; border-bottom: 1px solid #f0f0f0; }
-        .section-title { font-size: 1rem; font-weight: bold; color: #1a1a2e; display: flex; align-items: center; gap: 0.6rem; }
-        .section-title img { height: 22px; object-fit: contain; }
-        .btn-sm { padding: 0.35rem 0.9rem; border-radius: 6px; font-size: 0.78rem; text-decoration: none; border: none; cursor: pointer; display: inline-block; font-family: 'Georgia', serif; }
-        .btn-gold { background: #d4af37; color: #1a1a2e; font-weight: bold; }
-        .btn-dark { background: #1a1a2e; color: white; }
-        .btn-danger { background: #dc3545; color: white; }
-        table { width: 100%; border-collapse: collapse; }
-        th { padding: 0.7rem 0.8rem; text-align: left; font-size: 0.78rem; color: #999; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #f0f0f0; }
-        td { padding: 0.8rem; border-bottom: 1px solid #f8f8f8; font-size: 0.88rem; vertical-align: middle; }
-        tr:last-child td { border-bottom: none; }
-        .product-cell { display: flex; align-items: center; gap: 0.8rem; }
-        .product-thumb { width: 38px; height: 38px; background: linear-gradient(135deg, #1a1a2e, #0f3460); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .product-thumb img { height: 28px; object-fit: contain; }
-        .product-cell-info .name { font-weight: bold; color: #1a1a2e; font-size: 0.88rem; }
-        .product-cell-info .brand { color: #aaa; font-size: 0.75rem; }
-        .badge { padding: 0.25rem 0.7rem; border-radius: 12px; font-size: 0.72rem; font-weight: bold; }
-        .badge-success { background: #e8f5e9; color: #28a745; }
-        .badge-warning { background: #fff8e1; color: #f59e0b; }
-        .badge-danger { background: #fce8e8; color: #dc3545; }
-        .badge-info { background: #e3f0ff; color: #1a6bb5; }
-        .stock-mini { height: 6px; border-radius: 3px; background: #f0f0f0; overflow: hidden; margin-top: 4px; min-width: 80px; }
-        .stock-mini-fill { height: 100%; border-radius: 3px; }
-        .fill-good { background: #28a745; }
-        .fill-mid { background: #f59e0b; }
-        .fill-low { background: #dc3545; }
-        .actions { display: flex; gap: 0.4rem; }
-        .order-status { display: inline-flex; align-items: center; gap: 0.4rem; }
-        .status-dot { width: 7px; height: 7px; border-radius: 50%; }
-    </style>
-</head>
-<body>
-
-<div class="sidebar">
-    <a href="{{ url('/admin') }}" class="sidebar-logo">
-        <img src="{{ asset('images/flacon-ks.svg') }}" alt="KS">
-        <div class="sidebar-logo-text">KALA<br>ADMIN</div>
-    </a>
-    <div class="menu-title">Principal</div>
-    <a href="{{ url('/admin') }}" class="active">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
-        Tableau de bord
-    </a>
-    <a href="{{ url('/admin/produits') }}">
-        <img src="{{ asset('images/flacon-ks.svg') }}" style="height:16px; width:16px; object-fit:contain;"> Produits
-    </a>
-    <a href="{{ url('/admin/commandes') }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.35C18 2.53 15.86.4 13.35.4c-1.41 0-2.73.62-3.64 1.71L12 4.5l2.29-2.39C14.79 1.6 15.56 1.4 16 1.4c1.38 0 2.5 1.12 2.5 2.5 0 1.38-1.12 2.5-2.5 2.5H3c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h18c.55 0 1-.45 1-1V7c0-.55-.45-1-1-1z"/></svg>
-        Commandes
-    </a>
-    <div class="menu-title">Compte</div>
-    <a href="{{ url('/') }}">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-        Voir la boutique
-    </a>
-    <form method="POST" action="{{ url('/logout') }}">
-        @csrf
-        <button type="submit" style="background:none;border:none;color:#aaa;padding:0.75rem 1.2rem;cursor:pointer;font-size:0.85rem;width:100%;text-align:left;display:flex;align-items:center;gap:0.8rem;border-left:3px solid transparent;font-family:'Georgia',serif;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-            Déconnexion
-        </button>
-    </form>
-</div>
-
-<div class="main">
-    <div class="topbar">
-        <h1>Tableau de bord</h1>
-        <div class="welcome">Bonjour, {{ auth()->user()->name ?? 'Admin' }}</div>
-    </div>
-
-    <!-- Stats -->
+@section('content')
     <div class="stats-grid">
         <div class="stat-card gold">
             <div class="stat-icon gold">
@@ -154,7 +40,6 @@
         </div>
     </div>
 
-    <!-- Graphiques -->
     <div class="charts-grid">
         <div class="chart-card">
             <div class="chart-header">
@@ -177,7 +62,6 @@
         </div>
     </div>
 
-    <!-- Gestion stocks améliorée -->
     <div class="section">
         <div class="section-header">
             <div class="section-title">
@@ -242,7 +126,6 @@
         </table>
     </div>
 
-    <!-- Dernières commandes -->
     <div class="section">
         <div class="section-header">
             <div class="section-title">Dernières commandes</div>
@@ -272,59 +155,57 @@
             </tbody>
         </table>
     </div>
-</div>
+@endsection
 
-<script>
-// Graphique ventes
-const salesCtx = document.getElementById('salesChart').getContext('2d');
-new Chart(salesCtx, {
-    type: 'line',
-    data: {
-        labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
-        datasets: [{
-            label: 'Ventes (FCFA)',
-            data: [120, 190, 150, 280, 320, 250, 410, 380, 290, 450, 520, 600],
-            borderColor: '#d4af37',
-            backgroundColor: 'rgba(212,175,55,0.1)',
-            borderWidth: 2.5,
-            pointBackgroundColor: '#d4af37',
-            pointRadius: 4,
-            tension: 0.4,
-            fill: true
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: { legend: { display: false } },
-        scales: {
-            y: { grid: { color: '#f5f5f5' }, ticks: { color: '#aaa', font: { size: 11 } } },
-            x: { grid: { display: false }, ticks: { color: '#aaa', font: { size: 11 } } }
-        }
-    }
-});
+@push('scripts')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <script>
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        new Chart(salesCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+                datasets: [{
+                    label: 'Ventes (FCFA)',
+                    data: [120, 190, 150, 280, 320, 250, 410, 380, 290, 450, 520, 600],
+                    borderColor: '#d4af37',
+                    backgroundColor: 'rgba(212,175,55,0.1)',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: '#d4af37',
+                    pointRadius: 4,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: '#f5f5f5' }, ticks: { color: '#aaa', font: { size: 11 } } },
+                    x: { grid: { display: false }, ticks: { color: '#aaa', font: { size: 11 } } }
+                }
+            }
+        });
 
-// Graphique catégories
-const catCtx = document.getElementById('categoryChart').getContext('2d');
-new Chart(catCtx, {
-    type: 'doughnut',
-    data: {
-        labels: ['Floraux', 'Boisés', 'Orientaux', 'Frais', 'Gourmands'],
-        datasets: [{
-            data: [30, 25, 20, 15, 10],
-            backgroundColor: ['#d4af37', '#1a1a2e', '#0f3460', '#28a745', '#dc3545'],
-            borderWidth: 0,
-            hoverOffset: 8
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: {
-            legend: { position: 'bottom', labels: { color: '#888', font: { size: 11 }, padding: 12 } }
-        },
-        cutout: '65%'
-    }
-});
-</script>
-
-</body>
-</html>
+        const catCtx = document.getElementById('categoryChart').getContext('2d');
+        new Chart(catCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Floraux', 'Boisés', 'Orientaux', 'Frais', 'Gourmands'],
+                datasets: [{
+                    data: [30, 25, 20, 15, 10],
+                    backgroundColor: ['#d4af37', '#1a1a2e', '#0f3460', '#28a745', '#dc3545'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: '#888', font: { size: 11 }, padding: 12 } }
+                },
+                cutout: '65%'
+            }
+        });
+    </script>
+@endpush
